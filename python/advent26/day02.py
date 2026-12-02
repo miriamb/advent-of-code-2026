@@ -19,10 +19,10 @@ def distance(src: str, dest: str) -> int:
     return world_ahead.index(dest)+1
 
 
-def part1(puzzle_input: str) -> int:
+def part1(path: str) -> int:
     """
     A robot traveling through colorful waypoints.
-    :param puzzle_input: the robots path
+    :param path: the robots path
     :return: number of waypoints traveled after following the path starting from a red waypoint before.
 
     >>> part1("obbvb")
@@ -32,7 +32,6 @@ def part1(puzzle_input: str) -> int:
     11
 
     """
-    path = puzzle_input
     source = "r"
     traveled_distance = 0
     for next_waypoint in path:
@@ -52,22 +51,23 @@ def part2(path: str) -> int:
     """
 
     max_distance = 0
-    colors = "rvbgyor" # order matters!
+    colors = "rvbgyo" # order matters!
     prev_color = "r"
     counter = Counter(path)
-    for i in range(len(colors)-1):
-        count = counter[colors[i]]
-        if count > 0:
-            # For the first waypoint of a type we will travel to, we really need to check how far it is from here
-            max_distance += distance(prev_color, colors[i])
-            # Now we can jump ahead for the remaining waypoints of this type.
-            max_distance += 6*(count-1)
 
-            prev_color = colors[i]
+    for i in range(len(colors)):
+        next_color = colors[i]
+        if counter[next_color] > 0:
+            # For the first waypoint of a type we will travel to, we really need to check how far it is from here
+            max_distance += distance(prev_color, next_color)
+            # Now we can jump ahead for the remaining waypoints of this type.
+            max_distance += 6*(counter[next_color]-1)
+
+            prev_color = next_color
     return max_distance
 
 if __name__ == "__main__":
 
-    input = read_input()
-    print(part1(input[0]))
-    print(part2(input[0]))
+    line: list[str] = read_input()
+    print(part1(line[0]))
+    print(part2(line[0]))
