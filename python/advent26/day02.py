@@ -1,3 +1,5 @@
+from collections import Counter
+
 from advent26.common import read_input
 
 def distance(src: str, dest: str) -> int:
@@ -40,20 +42,6 @@ def part1(puzzle_input: str) -> int:
     return traveled_distance
 
 
-def analyze_path(path: str, waypoint: str) -> int:
-    """
-    >>> analyze_path("vrvbvg", "v")
-    3
-    >>> analyze_path("vrvbvg", "r")
-    1
-    """
-    count = 0
-    for position in path:
-        if position == waypoint:
-            count += 1
-    return count
-
-
 def part2(path: str) -> int:
     """
     >>> part2("rybryb")
@@ -66,14 +54,16 @@ def part2(path: str) -> int:
     max_distance = 0
     colors = "rvbgyor" # order matters!
     prev_color = "r"
+    counter = Counter(path)
     for i in range(len(colors)-1):
-        count = analyze_path(path, colors[i])
+        count = counter[colors[i]]
         if count > 0:
             # For the first waypoint of a type we will travel to, we really need to check how far it is from here
             max_distance += distance(prev_color, colors[i])
-            prev_color = colors[i]
             # Now we can jump ahead for the remaining waypoints of this type.
             max_distance += 6*(count-1)
+
+            prev_color = colors[i]
     return max_distance
 
 if __name__ == "__main__":
