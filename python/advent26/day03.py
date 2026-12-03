@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from itertools import combinations
 
 from advent26.common import read_input
@@ -12,14 +13,13 @@ Approach:
 let's start with pairs from one line.
 
 """
-
+@dataclass(frozen=True)
 class Tree:
 
     TREE = "#"
 
-    def __init__(self, x: int, y: int):
-        self.x = x
-        self.y = y
+    x: int
+    y: int
 
     @staticmethod
     def get_trees_from_line(line: str, row: int) -> list[Tree]:
@@ -30,13 +30,13 @@ class Tree:
         return result
 
 
-
+@dataclass(frozen=True)
 class Square:
-    def __init__(self, top_left: Tree, top_right: Tree, bottom_left: Tree, bottom_right: Tree):
-        self.top_left = top_left
-        self.top_right = top_right
-        self.bottom_left = bottom_left
-        self.bottom_right = bottom_right
+    top_left: Tree
+    top_right: Tree
+    bottom_left: Tree
+    bottom_right: Tree
+
 
 def part1(forrest_map: list[str]) -> int:
     """Foggy Forest - find number of squares
@@ -62,11 +62,12 @@ def part1(forrest_map: list[str]) -> int:
             top_left: Tree
             top_right: Tree
             top_left, top_right = top_pair
-            # check all candidates below the left tree
-            for bottom_row in range(top_left.y, map_height):
-                if forrest_map[bottom_row][top_left.x] == Tree.TREE and forrest_map[bottom_row][top_right.x] == Tree.TREE:
-                    squares.add(Square(top_left, top_right, Tree(top_left.x, bottom_row), Tree(top_right.x, bottom_row)))
-    print(squares)
+            candidate_square_bottom = top_left.y + top_right.x - top_left.x
+            if candidate_square_bottom < map_height:
+                if forrest_map[candidate_square_bottom][top_left.x] == Tree.TREE and forrest_map[candidate_square_bottom][top_right.x] == Tree.TREE:
+                    squares.add(Square(top_left, top_right, Tree(top_left.x, candidate_square_bottom), Tree(top_right.x, candidate_square_bottom)))
+    for s in squares:
+        print(s)
     return len(squares)
     # 10790 -- too high
 
