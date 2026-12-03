@@ -30,7 +30,7 @@ class Tree:
         return result
 
     def isTree(self, forrest_map: list[str]) -> bool:
-        if self.x < len(forrest_map[0]) and self.y < len(forrest_map):
+        if 0 <= self.x < len(forrest_map[0]) and 0 <= self.y < len(forrest_map):
             return forrest_map[self.y][self.x] == Tree.TREE
         else:
             return False
@@ -133,8 +133,6 @@ def part2(forrest_map: list[str]) -> int:
         print(s)
 
     return len(squares)
-    #2045 -- too high
-    #2662 -- to high, obviously
 
 if __name__ == "__main__":
 
