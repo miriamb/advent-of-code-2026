@@ -18,9 +18,11 @@ def instructions_to_print(barcode: str) -> int:
     1
     >>> instructions_to_print("o??v???y")
     5
+    >>> instructions_to_print("abcdefgh")
+    8
     """
 
-    for n in range(1,MAXLEN):
+    for n in range(1,MAXLEN+1):
         if try_n_instructions(barcode, n):
             return n
 
@@ -36,9 +38,10 @@ def try_n_instructions(barcode: str, len_pattern: int) -> bool:
             if pattern[i % len_pattern] == "_":
                 # pattern[i%len_pattern] = barcode[i]
                 pattern = pattern[:(i % len_pattern)] + barcode[i] + pattern[(i % len_pattern) + 1:]
+                print("Updated pattern to ",pattern)
             elif pattern[i % len_pattern] != barcode[i]:
                 return False
-    #print("Pattern found:",pattern)
+    print("Pattern found:",pattern)
     return True
 
 
