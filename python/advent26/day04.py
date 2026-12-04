@@ -1,5 +1,3 @@
-from collections import Counter
-
 from advent26.common import read_input
 
 def instructions_to_print(barcode: str) -> int:
@@ -53,8 +51,6 @@ def part1(puzzle_input: list[str]) -> int:
     return c
 
 def part2(puzzle_input: list[str]) -> int:
-    """
-    """
     return instructions_to_print("".join(line.rstrip() for line in puzzle_input))
 
 if __name__ == "__main__":
