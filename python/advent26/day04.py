@@ -2,8 +2,6 @@ from collections import Counter
 
 from advent26.common import read_input
 
-MAXLEN: int = 8
-
 def instructions_to_print(barcode: str) -> int:
     """
     >>> instructions_to_print("rgbrgbrg")
@@ -22,7 +20,7 @@ def instructions_to_print(barcode: str) -> int:
     8
     """
 
-    for n in range(1,MAXLEN+1):
+    for n in range(1, len(barcode)+1):
         if try_n_instructions(barcode, n):
             return n
 
@@ -38,10 +36,10 @@ def try_n_instructions(barcode: str, len_pattern: int) -> bool:
             if pattern[i % len_pattern] == "_":
                 # pattern[i%len_pattern] = barcode[i]
                 pattern = pattern[:(i % len_pattern)] + barcode[i] + pattern[(i % len_pattern) + 1:]
-                print("Updated pattern to ",pattern)
+                #print("Updated pattern to ",pattern)
             elif pattern[i % len_pattern] != barcode[i]:
                 return False
-    print("Pattern found:",pattern)
+    #print("Pattern found:",pattern)
     return True
 
 
@@ -53,14 +51,11 @@ def part1(puzzle_input: list[str]) -> int:
         c += instructions_to_print(barcode)
 
     return c
-    #8060 -- too low
 
 def part2(puzzle_input: list[str]) -> int:
     """
     """
-
-    return 888
-
+    return instructions_to_print("".join(line.rstrip() for line in puzzle_input))
 
 if __name__ == "__main__":
 
