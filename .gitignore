@@ -1,2 +1,6 @@
 /data/
 /notes/
+/.idea/
+*.iml
+
+python/advent26/__pycache__/
