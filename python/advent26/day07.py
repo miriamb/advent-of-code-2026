@@ -14,6 +14,9 @@ class Instruction:
     def evaluate(self):
         pass
 
+    def solve(self):
+        pass
+
 class RelativeInstruction(Instruction):
     def __init__(self, name, relative_to: str, rel_x: int, rel_y: int):
         super().__init__(name, None, None)
@@ -25,13 +28,20 @@ class RelativeInstruction(Instruction):
     def evaluate(self):
         try:
             if self.parent is None:
-                parent = instructions[self.relativeTo]
-            if not( parent.x is None):
-                self.x = parent.x + self.rel_x
-                self.y = parent.y + self.rel_y
+                self.parent = instructions[self.relativeTo]
+            if not( self.parent is None or self.parent.x is None):
+                self.x = self.parent.x + self.rel_x
+                self.y = self.parent.y + self.rel_y
         except KeyError:
             # Remember the elf's warning: There are unrelated instructions. This is one of them.
             pass
+
+    def solve(self):
+        if self.parent is None:
+            self.parent = instructions[self.relativeTo]
+        self.parent.solve()
+        self.x = self.parent.x + self.rel_x
+        self.y = self.parent.y + self.rel_y
 
 class BetweenInstruction(Instruction):
     def __init__(self, name, one: str, other: str):
@@ -44,15 +54,26 @@ class BetweenInstruction(Instruction):
     def evaluate(self):
         try:
             if self.one_instruction is None:
-                one_instruction = instructions[self.one]
+                self.one_instruction = instructions[self.one]
             if self.other_instruction is None:
-                other_instruction = instructions[self.other]
-            if not (one_instruction.x is None or other_instruction.x is None):
-                self.x = (one_instruction.x + other_instruction.x)//2
-                self.y = (one_instruction.y + other_instruction.y)//2
+                self.other_instruction = instructions[self.other]
+            if not (self.one_instruction.x is None or self.other_instruction.x is None):
+                self.x = (self.one_instruction.x + self.other_instruction.x)//2
+                self.y = (self.one_instruction.y + self.other_instruction.y)//2
         except KeyError:
             # Remember the elf's warning: There are unrelated instructions. This is one of them.
             pass
+
+    def solve(self):
+        if self.one_instruction is None:
+            self.one_instruction = instructions[self.one]
+        if self.other_instruction is None:
+            self.other_instruction = instructions[self.other]
+        self.one_instruction.solve()
+        self.other_instruction.solve()
+        self.x = (self.one_instruction.x + self.other_instruction.x)//2
+        self.y = (self.one_instruction.y + self.other_instruction.y)//2
+
 
 def part1(puzzle_input: list[str]) -> str:
     """
@@ -87,7 +108,9 @@ def part1(puzzle_input: list[str]) -> str:
 
 
 def part2(puzzle_input: list[str]) -> str:
-    """
+    """ What are the coordinates of "the giant X"?
+    X itself refers to an instruction that is not given.
+    We must be looking for something else here
     """
     for line in puzzle_input:
         tokens = re.split(r"[ ,]", line)
@@ -104,15 +127,25 @@ def part2(puzzle_input: list[str]) -> str:
     else:
         print("!!! Unexpected input:", line)
 
+    #riddle = instructions["X"] #Nope, cannot be resolved "the giant X" must be something else.
+    riddle = instructions["SHOVEL"]
+    riddle.solve()
 
-    # Simple solution: Iterate over the list until we found the shovel.
-    # Optimize if needed: Walk the tree only once from leaves to top
+    min_x = 99999999
+    min_y = 99999988
 
-    while True:
-        for instruction in instructions.values():
-            instruction.evaluate()
-            if instruction.name == "X" and not( instruction.x is None):
-                return ""+str(instruction.x)+","+str(instruction.y)
+    for instruction in instructions.values():
+        if not(instruction.x is None):
+            #print(instruction.name,": (",instruction.x,",",instruction.y,")")
+            print(str(instruction.x),str(instruction.y))
+            if instruction.x < min_x:
+                min_x = instruction.x
+            if instruction.y < min_y:
+                min_y = instruction.y
+
+    print ("Let's draw an image starting at",str(min_x),",",min_y) # Used Google Sheets. Not really an X there.
+
+    return "No solution yet"
 
 if __name__ == "__main__":
 
